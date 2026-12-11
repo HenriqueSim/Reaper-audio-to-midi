@@ -38,9 +38,14 @@ Copy the path that `which` prints. You will need it in step 2.
 2. Go to **Actions → Show action list → New action… → Load ReaScript…** and pick `AudioToMIDI.lua`.
 3. Optional: assign it a shortcut, or add it to a toolbar.
 
-If REAPER says Basic Pitch wasn't found (always the case on macOS), open the script and set `BASIC_PITCH` to the full path, for example:
+On Windows, the script finds Basic Pitch by itself. If it doesn't (and always on macOS), get the full path:
+
+- **Windows:** in PowerShell, run `(Get-Command basic-pitch).Source`
+- **macOS:** run `which basic-pitch`
+
+Then paste that path into `BASIC_PITCH` at the top of the script, for example:
 ```lua
-local BASIC_PITCH = [[C:\Users\you\AppData\Local\Programs\Python\Python311\Scripts\basic-pitch.exe]]
+local BASIC_PITCH = [[C:\Users\YOUR_NAME\AppData\Local\Python\pythoncore-3.11-64\Scripts\basic-pitch.exe]]
 ```
 
 ## Usage

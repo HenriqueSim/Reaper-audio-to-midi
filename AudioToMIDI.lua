@@ -7,7 +7,7 @@
 --------------------------------------------------------------------------------
 -- SETTINGS (edit these if needed)
 --------------------------------------------------------------------------------
-local BASIC_PITCH     = "basic-pitch"  -- command, or full path to basic-pitch(.exe) if it's not on PATH
+local BASIC_PITCH     = ""             -- "" = find it automatically (Windows). Or full path to basic-pitch(.exe)
 local INSTRUMENT      = "ReaSynth"     -- instrument plugin added to the new MIDI track ("" = none)
 local GRID            = 1/4            -- quantize grid in quarter notes: 1/4 = 16th notes, 1/2 = 8th notes
 local MONOPHONIC      = true           -- true = one note at a time (voice, sax, bass, lead...). false = allow chords
@@ -44,7 +44,30 @@ end
 --------------------------------------------------------------------------------
 -- Basic Pitch
 --------------------------------------------------------------------------------
+-- Look for basic-pitch.exe in the usual Python install folders (Windows)
+local function find_basic_pitch()
+  if BASIC_PITCH ~= "" then return BASIC_PITCH end
+  if IS_WIN then
+    local la, ad = os.getenv("LOCALAPPDATA"), os.getenv("APPDATA")
+    local bases = {}
+    if la then bases[#bases + 1] = la .. "\\Python"; bases[#bases + 1] = la .. "\\Programs\\Python" end
+    if ad then bases[#bases + 1] = ad .. "\\Python" end
+    for _, base in ipairs(bases) do
+      local i = 0
+      while true do
+        local d = r.EnumerateSubdirectories(base, i)
+        if not d then break end
+        local exe = base .. "\\" .. d .. "\\Scripts\\basic-pitch.exe"
+        if r.file_exists(exe) then return exe end
+        i = i + 1
+      end
+    end
+  end
+  return "basic-pitch" -- fall back to PATH
+end
+
 local function run_basic_pitch(audio_path, out_dir)
+  local BASIC_PITCH = find_basic_pitch()
   r.RecursiveCreateDirectory(out_dir, 0)
   local cmd = string.format('"%s" "%s" "%s" --save-note-events --minimum-note-length %d',
     BASIC_PITCH, out_dir, audio_path, MIN_NOTE_MS)
