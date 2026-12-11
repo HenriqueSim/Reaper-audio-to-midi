@@ -71,7 +71,12 @@ local function run_basic_pitch(audio_path, out_dir)
   r.RecursiveCreateDirectory(out_dir, 0)
   local cmd = string.format('"%s" "%s" "%s" --save-note-events --minimum-note-length %d',
     BASIC_PITCH, out_dir, audio_path, MIN_NOTE_MS)
-  if IS_WIN then cmd = 'cmd.exe /C "' .. cmd .. '"' end
+  -- Basic Pitch prints emoji; force UTF-8 or Python crashes when REAPER captures its output
+  if IS_WIN then
+    cmd = 'cmd.exe /C "set PYTHONUTF8=1&& set PYTHONIOENCODING=utf-8&& ' .. cmd .. '"'
+  else
+    cmd = 'env PYTHONUTF8=1 PYTHONIOENCODING=utf-8 ' .. cmd
+  end
 
   local res = r.ExecProcess(cmd, 0) or ""
   local code, output = res:match("^(%-?%d+)\n?(.*)$")
